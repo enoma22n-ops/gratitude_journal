@@ -11,6 +11,7 @@ export default function GroupView({ group, me, groups, onError }: Props) {
   const [draft, setDraft] = useState('')
   const [showInvite, setShowInvite] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [renaming, setRenaming] = useState<string | null>(null)
 
   const days = useMemo(() => {
     const m = new Map<string, Entry[]>()
@@ -26,7 +27,12 @@ export default function GroupView({ group, me, groups, onError }: Props) {
     <div className="group-view">
       <div className="group-head">
         <div>
-          <h1 className="title big">{group.name}</h1>
+          <h1 className="title big">
+            {group.name}
+            {group.ownerUid === me.uid && (
+              <button className="btn soft xs rename" onClick={() => setRenaming(group.name)} title="그룹 이름 변경">✏️ 이름 변경</button>
+            )}
+          </h1>
           <div className="soft">{group.memberUids.map((u) => group.members[u] ?? '친구').join(' · ')}</div>
         </div>
         <div className="row">
@@ -61,6 +67,15 @@ export default function GroupView({ group, me, groups, onError }: Props) {
         </section>
       ))}
 
+      {renaming !== null && (
+        <Modal onClose={() => setRenaming(null)}>
+          <h2 className="title">그룹 이름 변경</h2>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); groups.rename(group, renaming); setRenaming(null) }}>
+            <input autoFocus className="input grow" maxLength={50} value={renaming} onChange={(e) => setRenaming(e.target.value)} />
+            <button className="btn accent" disabled={!renaming.trim() || renaming.trim() === group.name}>저장</button>
+          </form>
+        </Modal>
+      )}
       {showInvite && <InviteModal group={group} groups={groups} onClose={() => setShowInvite(false)} />}
       {confirmLeave && (
         <Modal onClose={() => setConfirmLeave(false)}>

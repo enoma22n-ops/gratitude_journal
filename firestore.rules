@@ -26,8 +26,14 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 50;
 
       allow update: if signedIn() && (
+        // 소유자: 그룹 이름 변경 (이름만, 1~50자)
+        (request.auth.uid == resource.data.ownerUid
+          && request.auth.uid in resource.data.memberUids
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 50)
         // 멤버: 초대 목록 관리
-        (request.auth.uid in resource.data.memberUids
+        || (request.auth.uid in resource.data.memberUids
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitedEmails']))
         // 초대받은 사람: 수락 (자기 자신만 추가)
         || (verified() && myEmail() in resource.data.invitedEmails

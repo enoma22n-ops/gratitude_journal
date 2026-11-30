@@ -93,7 +93,13 @@ describe('그룹 수정 (초대/수락/탈퇴)', () => {
   it('외부인은 초대할 수 없다', () => assertFails(updateDoc(ref('carol'), { invitedEmails: arrayUnion('new@x.com') })))
   it('외부인이 스스로 멤버가 될 수 없다', () =>
     assertFails(updateDoc(ref('carol'), { memberUids: arrayUnion('carol'), 'members.carol': 'carol' })))
-  it('멤버는 그룹 이름을 바꿀 수 없다', () => assertFails(updateDoc(ref('bob'), { name: '해킹' })))
+  it('소유자는 그룹 이름을 바꿀 수 있다 (앱의 rename)', () => assertSucceeds(updateDoc(ref('alice'), { name: '새 이름' })))
+  it('소유자도 빈 이름으로는 바꿀 수 없다', () => assertFails(updateDoc(ref('alice'), { name: '' })))
+  it('소유자도 51자 이름으로는 바꿀 수 없다', () => assertFails(updateDoc(ref('alice'), { name: 'a'.repeat(51) })))
+  it('소유자도 이름과 다른 필드를 함께 바꿀 수 없다', () => assertFails(updateDoc(ref('alice'), { name: '새 이름', ownerUid: 'bob' })))
+  it('소유자가 아닌 멤버는 그룹 이름을 바꿀 수 없다', () => assertFails(updateDoc(ref('bob'), { name: '해킹' })))
+  it('외부인은 그룹 이름을 바꿀 수 없다', () => assertFails(updateDoc(ref('carol'), { name: '해킹' })))
+  it('초대받은 사람은 그룹 이름을 바꿀 수 없다', () => assertFails(updateDoc(ref('dave'), { name: '해킹' })))
   it('멤버는 소유자를 바꿀 수 없다', () => assertFails(updateDoc(ref('bob'), { ownerUid: 'bob' })))
   it('멤버가 다른 멤버를 추방할 수 없다', () =>
     assertFails(updateDoc(ref('bob'), { memberUids: arrayRemove('alice'), 'members.alice': deleteField() })))

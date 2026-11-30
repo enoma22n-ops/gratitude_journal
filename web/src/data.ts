@@ -85,6 +85,11 @@ export function useGroups(me: AppUser, onError: (m: string) => void) {
       if (!e.includes('@') || !e.includes('.')) { onError('올바른 이메일을 입력해 주세요.'); return Promise.resolve(false) }
       return run(() => updateDoc(ref(g), { invitedEmails: arrayUnion(e) }))
     },
+    rename: (g: Group, name: string) => {
+      const n = name.trim()
+      if (!n) return Promise.resolve(false)
+      return run(() => updateDoc(ref(g), { name: n.slice(0, 50) }))
+    },
     cancelInvite: (email: string, g: Group) => run(() => updateDoc(ref(g), { invitedEmails: arrayRemove(email) })),
     accept: (g: Group) => run(() => updateDoc(ref(g), {
       memberUids: arrayUnion(me.uid), invitedEmails: arrayRemove(me.email), [`members.${me.uid}`]: me.name,
