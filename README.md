@@ -106,11 +106,11 @@ npm run build      # web/dist 생성
 ```
 
 ## 최초 1회 설정 (Firebase 콘솔)
-1. 프로젝트 설정 > 내 앱 > **웹 앱 추가**, 나온 `apiKey`/`appId` 를 `web/.env`(`web/.env.example` 참고)에 입력. 비워두면 `web/src/firebase.ts` 의 기본값을 씁니다.
+1. 프로젝트 설정 > 내 앱 > **웹 앱 추가**, 나온 `firebaseConfig` 값을 `web/.env` 에 입력 (`cp web/.env.example web/.env` 후 채우기). 키는 소스에 두지 않고 `.env`(git 제외)에서만 읽으며, 비어 있으면 앱이 "Firebase 설정이 필요해요" 안내를 보여줍니다.
 2. Authentication > Sign-in method 에서 **Google** 사용 설정.
 3. Authentication > Settings > **승인된 도메인**에 `localhost` 와 Hosting 도메인(`<project>.web.app`)이 있는지 확인.
 4. Firestore Database 를 만들고 규칙을 배포 (아래 참고).
-5. 로그인이 `API key not valid` 로 실패하면, Google Cloud Console > 사용자 인증 정보에서 해당 API 키의 "iOS 앱 제한"을 해제하거나 웹 앱용 키를 사용하세요. API 키에 HTTP 리퍼러 제한(Hosting 도메인, `localhost`)을 걸어 두는 것도 권장합니다.
+5. 로그인이 `API key not valid` 로 실패하면, Google Cloud Console > 사용자 인증 정보에서 해당 API 키의 "iOS 앱 제한"을 해제하거나 웹 앱용 키를 사용하세요. 웹 API 키는 빌드된 파일에 포함되어 공개되므로, **HTTP 리퍼러 제한**을 반드시 걸어 두세요: `https://<project>.web.app/*`, `https://<project>.firebaseapp.com/*`(로그인 팝업에 필요), `http://localhost:5173/*`
 
 ## 배포 (Firebase Hosting)
 ```
